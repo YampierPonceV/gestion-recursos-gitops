@@ -27,47 +27,39 @@ bash scripts/validate.sh
 bash scripts/validate.sh /ruta/a/checkouts-anteriores
 ```
 
-## Fase 1: cambiar el repositorio fuente, sin renombrar aplicaciones
+## Aplicaciones en Argo CD
 
-1. Publicar `main` en el repositorio privado
-   `https://github.com/YampierPonceV/gestion-recursos-gitops.git`. Si se usa otra
-   URL, actualizar `repoURL` y `sourceRepos` en `argocd/`.
-2. Registrar ese repositorio en Argo CD con acceso GitHub de solo lectura.
-   Confirmar la conexión y revisar cualquier diferencia pendiente del laboratorio
-   **antes** de cambiar el origen.
-3. Con la rama `main` publicada y validada, aplicar ambos `AppProject` y
-   `Application` desde la raíz del repositorio GitOps:
+Registra `https://github.com/YampierPonceV/gestion-recursos-gitops.git` con acceso
+de solo lectura y usa la rama `main`. Ambas aplicaciones despliegan en el
+namespace `inventory-lab`.
 
+| Aplicación | Manifiesto | Ruta de despliegue |
+| --- | --- | --- |
+| `gestion-recursos-backend` | [`argocd/inventory-lab.yaml`](argocd/inventory-lab.yaml) | `backend/k8s/overlays/argocd-lab-awx` |
+| `gestion-recursos-frontend` | [`argocd/inventory-frontend-lab.yaml`](argocd/inventory-frontend-lab.yaml) | `frontend/k8s/overlays/argocd-lab` |
+
+### Si aún aparecen los nombres anteriores
+
+Cambiar `metadata.name` en Git no renombra una aplicación existente. Para
+conservar los recursos, realiza el traspaso **una aplicación a la vez**:
+
+1. Comprueba que `inventory-frontend-lab` ya usa GitOps como origen. Retira esa
+   aplicación en la interfaz de Argo CD con **Delete → Non-cascading**.
+2. Desde la raíz del repo GitOps, aplica solo el manifiesto del frontend:
    ```bash
-   kubectl --context kind-laboratorio-local apply -k argocd
+   kubectl --context kind-laboratorio-local apply -f argocd/inventory-frontend-lab.yaml
    ```
+   Sincroniza `gestion-recursos-frontend` sin `Prune` y comprueba que esté sano.
+3. Retira `inventory-lab` de la misma forma, **sin cascada**, y aplica:
+   ```bash
+   kubectl --context kind-laboratorio-local apply -f argocd/inventory-lab.yaml
+   ```
+   Haz un Sync completo, sin `Prune`, de `gestion-recursos-backend`. Verifica
+   el Job de migración y el acceso desde el frontend.
 
-   Las aplicaciones conservan sus nombres y el namespace `inventory-lab`.
-   Sus rutas nuevas son `backend/k8s/overlays/argocd-lab-awx` y
-   `frontend/k8s/overlays/argocd-lab`.
-4. Revisar el diff en Argo CD. Si hay que sincronizar, hacer un **Sync completo**
-   y **sin Prune**, primero el backend y después el frontend. El backend
-   incluye el Job de migración. Comprobar que ambos estén `Synced` y `Healthy`
-   y que el frontend siga consultando la API.
-5. Una vez aceptado el cambio, quitar los repositorios anteriores de
-   `sourceRepos`. Mantener los manifiestos de desarrollo hasta completar el
-   traspaso y actualizar los enlaces de documentación.
-
-## Fase 2: cambiar los nombres en Argo CD
-
-Después de verificar la fase 1, reemplazar una `Application` a la vez:
-
-| Actual | Nueva |
-| --- | --- |
-| `inventory-lab` | `gestion-recursos-backend` |
-| `inventory-frontend-lab` | `gestion-recursos-frontend` |
-
-El nombre de `Application` no se cambia en sitio. El retiro de la aplicación
-anterior debe ser **sin cascada** para conservar sus recursos. Registrar y
-sincronizar la nueva después de retirar la anterior, sin que ambas gestionen
-simultáneamente los mismos recursos. Verificar el seguimiento de los recursos
-en la nueva aplicación antes de repetir con la otra. No se renombran ni
-eliminan el namespace, los Services, los Deployments, los secretos o los datos.
+No uses `apply -k argocd` durante el traspaso: crearía ambas aplicaciones nuevas
+a la vez. Los `AppProject`, el namespace, los Services, los Deployments, los
+secretos y los datos conservan sus nombres.
 
 ## Promover una imagen
 

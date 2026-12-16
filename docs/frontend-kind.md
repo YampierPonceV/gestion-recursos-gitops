@@ -6,7 +6,7 @@ Se usa [`frontend/k8s/overlays/argocd-lab`](../frontend/k8s/overlays/argocd-lab)
 con la imagen fijada por digest. Requiere el Service `backend:8080` en
 `inventory-lab`. NGINX reenvía `/api/v1/` a Flask sin cambiar la ruta.
 
-Después de sincronizar la aplicación, abre un túnel local:
+Después de sincronizar `gestion-recursos-frontend`, abre un túnel local:
 
 ```bash
 kubectl --context kind-laboratorio-local -n inventory-lab \

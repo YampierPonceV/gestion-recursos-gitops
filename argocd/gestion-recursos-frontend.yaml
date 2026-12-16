@@ -24,7 +24,7 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: inventory-frontend-lab
+  name: gestion-recursos-frontend
   namespace: argocd
 spec:
   project: inventory-frontend-lab
