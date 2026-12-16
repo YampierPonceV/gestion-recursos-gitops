@@ -6,7 +6,7 @@ resources:
 images:
   - name: gestion-recursos-frontend
     newName: docker.io/yampierponcev/gestion-recursos-frontend
-    digest: sha256:5ff67c7faf4fb1d25947b6844294b59da7c2a3e54137f1b1e4c86d213908d7ef
+    digest: sha256:23e2aa6b8528336ffff6f641f44ff80ca9b21ea3bbaca7a6c41418bb2f76f796
 configMapGenerator:
   - name: frontend-nginx-lab
     files:

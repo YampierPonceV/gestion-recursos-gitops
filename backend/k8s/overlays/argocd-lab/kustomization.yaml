@@ -11,7 +11,7 @@ images:
   # El Deployment y el Job de migración deben usar el mismo digest.
   - name: backend
     newName: docker.io/yampierponcev/gestion-recursos-backend
-    digest: sha256:93941b170fa4b9af1ccbddcd3bb9d9e23761a17d83cd842439bafe146abc0dbd
+    digest: sha256:4c4234f670314d5734dd9d86cbfcbe16eb54b729a2afa75dc07ae4a7810e2fc6
 configMapGenerator:
   - name: inventory-lab-migration-permissions
     files:
