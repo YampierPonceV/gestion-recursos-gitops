@@ -14,14 +14,17 @@ Tokens, contraseñas, kubeconfigs y claves privadas no se guardan en Git. Los
 manifiestos solo referencian los secretos y la CA que ya existen en el clúster.
 No vuelvas a ejecutar el bootstrap de secretos ni de TLS para migrar el origen.
 
+Guías: [backend con Argo CD](docs/backend-argocd.md), [backend manual en Kind](docs/backend-kind-manual.md),
+[frontend en Kind](docs/frontend-kind.md) y [configuración de AWX](docs/awx-lab.md).
+
 ## Validar sin tocar el clúster
 
 Desde este repositorio, con `kubectl` instalado:
 
 ```bash
 bash scripts/validate.sh
-# Opcional: comparar byte a byte con los manifiestos de los repos originales.
-bash scripts/validate.sh /home/yponce/desarrollo/gestion-recursos
+# Opcional: comparar con el directorio que contiene los dos repos antes de quitar k8s/.
+bash scripts/validate.sh /ruta/a/checkouts-anteriores
 ```
 
 ## Fase 1: cambiar el repositorio fuente, sin renombrar aplicaciones

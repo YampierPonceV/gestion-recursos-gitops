@@ -7,4 +7,5 @@
 *.p12
 *.pfx
 kubeconfig*
+.secrets/
 secrets.local/
