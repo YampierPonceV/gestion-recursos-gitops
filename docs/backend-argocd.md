@@ -29,7 +29,7 @@ Desde la raíz del repo GitOps, crea los secretos del laboratorio fuera de Git. 
 
 ```bash
 bash backend/k8s/overlays/argocd-lab/bootstrap-secrets.sh "$CONTEXTO"
-kubectl --context "$CONTEXTO" apply -f argocd/inventory-lab.yaml
+kubectl --context "$CONTEXTO" apply -f argocd/gestion-recursos-backend.yaml
 ```
 
 En Argo CD, abre **gestion-recursos-backend** y haz un **Sync** completo, sin `Prune`. La aplicación no se sincroniza automáticamente. Primero se levantan PostgreSQL y Redis, luego el Job aplica Alembic y otorga permisos al rol de ejecución. Solo si el Job termina correctamente se crea o actualiza el backend. No uses sincronización selectiva: no ejecuta el Job. Si ya existe una aplicación con el nombre anterior, sigue primero el [traspaso sin cascada](../README.md#si-aún-aparecen-los-nombres-anteriores).

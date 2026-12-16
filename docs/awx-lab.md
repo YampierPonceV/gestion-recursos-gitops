@@ -2,7 +2,8 @@
 
 El [proxy TLS de laboratorio](../backend/k8s/awx-tls-lab) expone
 `https://awx-tls.awx.svc.cluster.local` como `ClusterIP`. Solo reenvía ping,
-lanzamiento de la plantilla `17` y consultas a jobs. Flask valida el certificado;
+lanzamiento de las plantillas `17` (conexión) y `18` (servicios críticos) y
+consultas a jobs. Flask valida el certificado;
 el tramo entre el proxy y AWX es HTTP interno, sin Ingress público.
 
 ## Primera instalación del proxy
@@ -21,10 +22,27 @@ El bootstrap requiere OpenSSL 3 y no reemplaza certificados existentes. El
 certificado del proxy dura 90 días. Planifica la renovación antes de su
 vencimiento. No subas claves privadas a Git.
 
+## Habilitar la consulta de servicios en un laboratorio existente
+
+No regeneres los certificados. Aplica solo la configuración del proxy y espera
+que actualice el Deployment:
+
+```bash
+CONTEXTO=kind-laboratorio-local
+kubectl --context "$CONTEXTO" apply -k backend/k8s/awx-tls-lab
+kubectl --context "$CONTEXTO" -n awx rollout status deploy/awx-tls
+```
+
+Comprueba que la cuenta de servicio ya tenga **Execute** sobre la plantilla `18`
+además de la `17`, y pueda leer sus ejecuciones. Después de publicar las imágenes
+y actualizar sus digests, sincroniza primero el backend y luego el frontend en
+Argo CD. La plantilla `18` recibe `servicios_criticos_ip` y entrega el JSON en
+`artifacts.servicios_criticos`.
+
 ## Token desde Vault
 
-Usa una cuenta de servicio de AWX con permiso de ejecución limitado a la
-plantilla y permiso para leer sus jobs. Si el token está en Vault KV en
+Usa una cuenta de servicio de AWX con permiso de ejecución limitado a las
+plantillas configuradas y permiso para leer sus jobs. Si el token está en Vault KV en
 `secret/inventory/awx`, transfiérelo desde una terminal autenticada:
 
 ```bash

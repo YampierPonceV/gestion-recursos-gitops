@@ -16,6 +16,8 @@ spec:
               value: https://awx-tls.awx.svc.cluster.local
             - name: AWX_JOB_TEMPLATE_ID
               value: "17"
+            - name: AWX_SERVICE_JOB_TEMPLATE_ID
+              value: "18"
             - name: AWX_TOKEN_FILE
               value: /run/awx/token
             - name: AWX_CA_FILE

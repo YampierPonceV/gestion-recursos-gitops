@@ -35,8 +35,8 @@ namespace `inventory-lab`.
 
 | Aplicación | Manifiesto | Ruta de despliegue |
 | --- | --- | --- |
-| `gestion-recursos-backend` | [`argocd/inventory-lab.yaml`](argocd/inventory-lab.yaml) | `backend/k8s/overlays/argocd-lab-awx` |
-| `gestion-recursos-frontend` | [`argocd/inventory-frontend-lab.yaml`](argocd/inventory-frontend-lab.yaml) | `frontend/k8s/overlays/argocd-lab` |
+| `gestion-recursos-backend` | [`argocd/gestion-recursos-backend.yaml`](argocd/gestion-recursos-backend.yaml) | `backend/k8s/overlays/argocd-lab-awx` |
+| `gestion-recursos-frontend` | [`argocd/gestion-recursos-frontend.yaml`](argocd/gestion-recursos-frontend.yaml) | `frontend/k8s/overlays/argocd-lab` |
 
 ### Si aún aparecen los nombres anteriores
 
@@ -47,12 +47,12 @@ conservar los recursos, realiza el traspaso **una aplicación a la vez**:
    aplicación en la interfaz de Argo CD con **Delete → Non-cascading**.
 2. Desde la raíz del repo GitOps, aplica solo el manifiesto del frontend:
    ```bash
-   kubectl --context kind-laboratorio-local apply -f argocd/inventory-frontend-lab.yaml
+   kubectl --context kind-laboratorio-local apply -f argocd/gestion-recursos-frontend.yaml
    ```
    Sincroniza `gestion-recursos-frontend` sin `Prune` y comprueba que esté sano.
 3. Retira `inventory-lab` de la misma forma, **sin cascada**, y aplica:
    ```bash
-   kubectl --context kind-laboratorio-local apply -f argocd/inventory-lab.yaml
+   kubectl --context kind-laboratorio-local apply -f argocd/gestion-recursos-backend.yaml
    ```
    Haz un Sync completo, sin `Prune`, de `gestion-recursos-backend`. Verifica
    el Job de migración y el acceso desde el frontend.
