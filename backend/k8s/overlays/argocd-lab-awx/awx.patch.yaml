@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  template:
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: backend
+          env:
+            - name: AWX_ENABLED
+              value: "1"
+            - name: AWX_URL
+              value: https://awx-tls.awx.svc.cluster.local
+            - name: AWX_JOB_TEMPLATE_ID
+              value: "17"
+            - name: AWX_TOKEN_FILE
+              value: /run/awx/token
+            - name: AWX_CA_FILE
+              value: /run/awx/ca.crt
+          volumeMounts:
+            - name: awx-access
+              mountPath: /run/awx
+              readOnly: true
+      volumes:
+        - name: awx-access
+          projected:
+            defaultMode: 0440
+            sources:
+              - secret:
+                  name: inventory-awx
+                  items:
+                    - key: token
+                      path: token
+              - configMap:
+                  name: inventory-awx-ca
+                  items:
+                    - key: ca.crt
+                      path: ca.crt

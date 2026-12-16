@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: inventory-frontend-lab
+  namespace: argocd
+spec:
+  description: Frontend del laboratorio Kind
+  sourceRepos:
+    # Conservar el origen anterior hasta verificar la migración.
+    - https://github.com/YampierPonceV/gestion-recursos-frontend.git
+    - https://github.com/YampierPonceV/gestion-recursos-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: inventory-lab
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inventory-frontend-lab
+  namespace: argocd
+spec:
+  project: inventory-frontend-lab
+  source:
+    repoURL: https://github.com/YampierPonceV/gestion-recursos-gitops.git
+    targetRevision: main
+    path: frontend/k8s/overlays/argocd-lab
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inventory-lab

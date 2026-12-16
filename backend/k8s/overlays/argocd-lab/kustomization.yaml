@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: inventory-lab
+resources:
+  - ../../base
+  - ../lab/dependencies
+  - migration-job.yaml
+components:
+  - ../../components/backend-runtime
+images:
+  # El Deployment y el Job de migración deben usar el mismo digest.
+  - name: backend
+    newName: docker.io/yampierponcev/gestion-recursos-backend
+    digest: sha256:0162ccb6f42520b77867d501ce7aa7d72f2b9dcd36fdf940ca754a1e4682ae68
+configMapGenerator:
+  - name: inventory-lab-migration-permissions
+    files:
+      - grant_runtime.py
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-2"
+patches:
+  - target:
+      kind: ConfigMap|Service|StatefulSet|Deployment
+      name: inventory-(postgres(-init)?|redis)
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-2"

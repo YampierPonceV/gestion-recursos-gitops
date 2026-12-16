@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-redis
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: inventory-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory-redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: inventory-redis
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: redis
+          image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+          workingDir: /run/redis
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ "${#REDISCLI_AUTH}" -ne 64 ]; then
+                echo "REDIS_PASSWORD debe tener 64 caracteres hexadecimales" >&2
+                exit 1
+              fi
+              case "$REDISCLI_AUTH" in
+                *[!0-9a-f]*) echo "REDIS_PASSWORD debe ser hexadecimal en minúsculas" >&2; exit 1 ;;
+              esac
+              umask 077
+              printf '%s\n' 'bind 0.0.0.0' 'protected-mode yes' 'save ""' 'appendonly no' \
+                "requirepass $REDISCLI_AUTH" > /run/redis/redis.conf
+              exec redis-server /run/redis/redis.conf
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: redis
+              containerPort: 6379
+          env:
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-redis
+                  key: REDIS_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-ec", "redis-cli ping | grep -qx PONG"]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /run/redis
+      volumes:
+        - name: config
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi

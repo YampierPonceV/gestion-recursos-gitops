@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: inventory-lab
+resources:
+  - ../../base
+  - namespace.yaml
+components:
+  - ../../components/backend-runtime
+images:
+  - name: backend
+    newName: inventory-api
+    newTag: local-3.14
+patches:
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
